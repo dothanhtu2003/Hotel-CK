@@ -8,7 +8,8 @@ import { StayHistory } from './stay-history';
 import { ExtendStayDialog } from './extend-stay-dialog';
 import { awaitingOnlinePayment, deskBookingStatusLabel } from './contracts';
 import { useState, type MouseEvent } from "react";
-import { useSearchParams } from "react-router";
+import { createPortal } from "react-dom";
+import { useOutletContext, useSearchParams } from "react-router";
 import {
   Bell,
   BellRing,
@@ -55,6 +56,7 @@ import { useHousekeepingGet } from '../housekeeping/queries';
 
 export function ReceptionDashboard() {
   useLocale();
+  const receptionHeader = useOutletContext<HTMLDivElement | null>();
   const base = useDeskBase(),
     refresh = useRefreshDesk();
   const [params, setParams] = useSearchParams();
@@ -191,28 +193,26 @@ export function ReceptionDashboard() {
     }
   };
 
+  const overviewHeader = (
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+      <h1 className="text-base font-semibold text-zinc-900 tracking-tight sm:text-lg">{tr("reception:today.receptionOverview")}</h1>
+      <button
+        type="button"
+        onClick={() => void refresh()}
+        disabled={query.isFetching}
+        className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50 shadow-2xs transition-colors cursor-pointer"
+      >
+        <RefreshCw
+          className={`size-3.5 text-zinc-500 ${query.isFetching ? "animate-spin" : ""}`}
+        />
+        <span>{tr("reception:today.refresh")}</span>
+      </button>
+    </div>
+  );
+
   return (
     <div className="space-y-3">
-      {/* Top Greeting Header */}
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-semibold text-zinc-900 tracking-tight">{tr("reception:today.receptionOverview")}</h1>
-        </div>
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => void refresh()}
-            disabled={query.isFetching}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50 shadow-2xs transition-colors cursor-pointer"
-          >
-            <RefreshCw
-              className={`size-3.5 text-zinc-500 ${query.isFetching ? "animate-spin" : ""}`}
-            />
-            <span>{tr("reception:today.refresh")}</span>
-          </button>
-        </div>
-      </div>
-
+      {receptionHeader ? createPortal(overviewHeader, receptionHeader) : overviewHeader}
       {query.isPending ? (
         <Skeleton />
       ) : query.error ? (

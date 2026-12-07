@@ -7,6 +7,13 @@ generated/
 coverage/
 *.log
 
+# Generated test output
+test-results/
+playwright-report/
+/qa-results/
+/qa-history/
+/frontend/scripts/.qa-backend.generated.mjs
+
 # OS
 Thumbs.db
 desktop.ini

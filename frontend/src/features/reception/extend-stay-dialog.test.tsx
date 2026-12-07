@@ -7,7 +7,7 @@ import { api } from '../../lib/api';
 import type { DeskBooking } from './contracts';
 import { hotelToday, shiftDate } from './room-state';
 const booking = { id:'b1',roomNumber:'311',roomId:'old',checkOut:shiftDate(hotelToday(),-4),customer:{fullName:'Đỗ Hoàng Nam'} } as DeskBooking;
-const quote = {quoteToken:'a'.repeat(64),checkOut:shiftDate(hotelToday(),1),expectedCheckOut:booking.checkOut,transferDate:hotelToday(),currentRoomId:'old',currentRoomNumber:'311',conflict:{reference:'BK-B',checkIn:hotelToday(),checkOut:shiftDate(hotelToday(),3)},rooms:[{id:'new',roomNumber:'312',roomType:'Standard',sameType:true,capacity:2,nightlyPrice:'1000'}],overdueNights:4,extensionNights:1,overdueAmount:'4000',extensionAmount:'1000',priceDifference:'0',additionalAmount:'5000',totalRoomAmount:'6000',paidAmount:'1000',balance:'5000'};
+const quote = {quoteToken:'a'.repeat(64),checkOut:shiftDate(hotelToday(),1),expectedCheckOut:booking.checkOut,transferDate:hotelToday(),currentRoomId:'old',currentRoomNumber:'311',conflict:{reference:'BK-B',checkIn:hotelToday(),checkOut:shiftDate(hotelToday(),3)},rooms:[{id:'new',roomNumber:'312',roomType:'Deluxe',sameType:false,capacity:2,nightlyPrice:'500000',priceDifference:'200000',additionalAmount:'1700000',totalRoomAmount:'2000000',balance:'1700000'}],overdueNights:4,extensionNights:1,overdueAmount:'1200000',extensionAmount:'300000',priceDifference:'0',additionalAmount:'1500000',totalRoomAmount:'1800000',paidAmount:'300000',balance:'1500000'};
 beforeEach(()=>{HTMLDialogElement.prototype.showModal=function(){this.open=true;};HTMLDialogElement.prototype.close=function(){this.open=false;};});
 afterEach(()=>{cleanup();vi.restoreAllMocks();});
 function mount(){const closed=vi.fn();render(<MemoryRouter><QueryClientProvider client={new QueryClient({defaultOptions:{queries:{retry:false}}})}><ExtendStayDialog booking={booking} onClose={closed}/></QueryClientProvider></MemoryRouter>);return closed;}
@@ -17,6 +17,8 @@ it('requires an alternative before confirming the transfer',async()=>{
  expect(await screen.findByText(/Cần chuyển phòng/)).toBeTruthy();
  const confirm=screen.getByRole('button',{name:'Xác nhận chuyển phòng & gia hạn'}) as HTMLButtonElement;expect(confirm.disabled).toBe(true);
  fireEvent.click(screen.getByRole('radio'));expect(screen.getByText('Tiền quá hạn · 4 đêm')).toBeTruthy();expect(screen.getByText('Tiền gia hạn · 1 đêm')).toBeTruthy();expect(screen.getByText('Tiền phòng đã thanh toán')).toBeTruthy();expect(confirm.disabled).toBe(false);
+ expect(screen.getByText('200.000 ₫')).toBeTruthy();
+ expect(screen.getByText('2.000.000 ₫')).toBeTruthy();
  expect(screen.queryByRole('checkbox')).toBeNull();fireEvent.click(confirm);
  await vi.waitFor(()=>expect(closed).toHaveBeenCalledTimes(1));
  expect(request).toHaveBeenCalledWith('/bookings/b1/extend',expect.objectContaining({body:expect.objectContaining({targetRoomId:'new',quoteToken:quote.quoteToken,expectedCheckOut:booking.checkOut,requestId:expect.any(String)})}));
@@ -32,7 +34,7 @@ it('keeps the room when there is no conflict and clears the quote if the date ch
 });
 it('settles through today without adding a future night and closes only after confirmation', async () => {
  const today = hotelToday();
- const request = vi.spyOn(api, 'request').mockImplementation(async path => path.endsWith('/extension-preview') ? {...quote,checkOut:today,conflict:null,rooms:[],extensionNights:0,extensionAmount:'0',additionalAmount:'4000',totalRoomAmount:'5000',balance:'4000'} : {});
+ const request = vi.spyOn(api, 'request').mockImplementation(async path => path.endsWith('/extension-preview') ? {...quote,checkOut:today,conflict:null,rooms:[],extensionNights:0,extensionAmount:'0',additionalAmount:'1200000',totalRoomAmount:'1500000',balance:'1200000'} : {});
  const closed = vi.fn();
  render(<MemoryRouter><QueryClientProvider client={new QueryClient()}><ExtendStayDialog booking={booking} checkoutToday onClose={closed}/></QueryClientProvider></MemoryRouter>);
  expect(screen.queryByLabelText('Ngày trả mới')).toBeNull();

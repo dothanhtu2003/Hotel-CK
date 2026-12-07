@@ -392,7 +392,13 @@ cd "Hotel CK"
 npm ci
 ```
 
-Create a `.env` file in the root directory based on `.env.example`:
+On Windows, run the bundled PostgreSQL setup before creating `.env`. The script expects PostgreSQL 18 in its default install location. Set `PG_BIN` to your PostgreSQL `bin` directory if needed. On a fresh setup it creates `hotel_dev`, `hotel_test`, and a root `.env` with the generated database credentials.
+
+```powershell
+npm run db:local:start
+```
+
+For an existing PostgreSQL instance or on Linux/macOS, create the development and test databases in PostgreSQL, then create `.env` from `.env.example`. Replace the example password and set the host and port to match your instance. The test database must be named `hotel_test` on localhost. The browser E2E runner also needs a test database role with permission to create temporary databases.
 ```env
 # Database Connections
 DATABASE_URL="postgresql://hotel_local:hotel_local_dev_password@127.0.0.1:55432/hotel_dev?schema=hotel&sslmode=disable"
@@ -407,7 +413,7 @@ PORT="3000"
 CORS_ORIGINS="http://localhost:5173,http://127.0.0.1:5173"
 
 # Authentication & Security
-JWT_SECRET="replace_with_a_secure_random_secret_at_least_32_chars"
+JWT_SECRET=""
 JWT_ACCESS_TTL_SECONDS="900"
 JWT_STAFF_TTL_SECONDS="86400"
 AUTH_RATE_LIMIT="5"
@@ -421,13 +427,16 @@ PAYOS_RETURN_ORIGIN="http://localhost:5173"
 ```
 
 #### 2. Start Database & Run Migrations
-Start the local PostgreSQL instance, generate the Prisma client, and deploy migrations:
+With PostgreSQL running and `.env` configured, generate the authentication secret and Prisma client, deploy migrations, and seed demo data:
 ```bash
-npm run db:local:start
+npm run auth:setup
 npm run db:generate
 npm run db:migrate
 npm run db:seed
 ```
+
+The demo seed uses `DEMO_PASSWORD` when set and otherwise saves its generated password to `.local/demo-password.txt`.
+To sign in with demo data, use `user0@demo.hotel.invalid` for admin, `user1@demo.hotel.invalid` for reception, `user3@demo.hotel.invalid` for housekeeping, or `user5@demo.hotel.invalid` for a guest.
 
 *(Optional)* Seed comprehensive test data across all roles and scenarios:
 ```bash
@@ -502,14 +511,16 @@ npm --prefix frontend test
 npm --prefix frontend run test:e2e
 ```
 
+Browser tests use Google Chrome and create a disposable PostgreSQL database from `TEST_DATABASE_URL`. The extended QA runner and report commands are documented in [the QA guide](frontend/qa/HUONG-DAN.txt).
+
 ### Verified Test Matrix
 
 | Test Suite | Tests Count | Scope & Focus Areas |
 |---|---|---|
-| **PostgreSQL Database** | 38 / 38 Passing | GiST room exclusion, snapshot triggers, checkout rules, zero-balance enforcer |
-| **Backend API & Services** | 272 / 272 Passing | JWT guards, RBAC, staged billing, walk-in locks, rate limiting, stay extensions |
-| **Frontend Unit (Vitest)** | 89 / 89 Passing | UI primitives, CommandPalette, room board state, auth context, i18n switching |
-| **Playwright Full-System E2E** | 64 / 64 Passing | Complete 18-step business flow (Booking → Check-in → Room Service → Invoice → Cashier Payment → Check-out → Housekeeping) |
+| **PostgreSQL Database** | 39 / 39 Passing | GiST room exclusion, snapshot triggers, checkout rules, zero-balance enforcer |
+| **Backend API & Services** | 367 / 367 Passing | JWT guards, RBAC, staged billing, walk-in locks, rate limiting, stay extensions |
+| **Frontend Unit (Vitest)** | 247 / 247 Passing | UI components, room board state, auth context, i18n switching |
+| **Playwright Full-System E2E** | 88 / 88 Passing | Complete 18-step business flow (Booking → Check-in → Room Service → Invoice → Cashier Payment → Check-out → Housekeeping) |
 
 ---
 

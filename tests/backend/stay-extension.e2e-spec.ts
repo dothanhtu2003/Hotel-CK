@@ -37,7 +37,7 @@ describe('Stay extension and room transfer', () => {
   }
   const preview = (id:string) => api().post(`/api/bookings/${id}/extension-preview`).set(auth()).send({checkOut:shift(3),expectedCheckOut:shift(1)});
   const payload = (q: {quoteToken:string}, targetRoomId?:string) => ({checkOut:shift(3),expectedCheckOut:shift(1),quoteToken:q.quoteToken,requestId:randomUUID(),...(targetRoomId?{targetRoomId}:{})});
-  it('extends in place at the test rate, preserves prepayment and is idempotent',async()=>{
+  it('extends in place at the room rate, preserves prepayment and is idempotent',async()=>{
     const {booking,room}=await fixture(false,true);
     const q=await preview(booking.id).expect(201);
     expect(q.body).toMatchObject({conflict:null,overdueAmount:'0.00',extensionAmount:'2000.00',paidAmount:'1000.00',balance:'2000.00'});
@@ -52,17 +52,26 @@ describe('Stay extension and room transfer', () => {
     const invoice=await api().post(`/api/bookings/${booking.id}/invoice`).set(auth()).send({}).expect(201);
     expect(invoice.body.paidAmount).toBe('1000.00'); expect(invoice.body.balance).toBe('2000.00');
   });
-  it('transfers into a ready alternative, retaining old stay and leaving booking B untouched',async()=>{
+  it('transfers at the replacement rate for added nights and leaves booking B untouched',async()=>{
     const {booking,room,type,next}=await fixture(true);
-    const target=await c.prisma.client.room.create({data:{roomNumber:randomUUID().slice(0,12),floor:99,roomTypeId:type.id}});
+    const sameType=await c.prisma.client.room.create({data:{roomNumber:randomUUID().slice(0,12),floor:99,roomTypeId:type.id}});
+    const replacementType=await c.prisma.client.roomType.create({data:{name:'Replacement '+randomUUID(),nightlyPrice:500000,maxGuests:2}});
+    const target=await c.prisma.client.room.create({data:{roomNumber:randomUUID().slice(0,12),floor:99,roomTypeId:replacementType.id}});
     const dirty=await c.prisma.client.room.create({data:{roomNumber:randomUUID().slice(0,12),floor:99,roomTypeId:type.id,housekeepingStatus:'DIRTY'}});
     const q=await preview(booking.id).expect(201);
     expect(q.body.conflict).toBeTruthy();
     expect(q.body.rooms[0].sameType).toBe(true);
-    expect(q.body.rooms.some((r:{id:string})=>r.id===target.id)).toBe(true);
+    expect(q.body.rooms).toContainEqual(expect.objectContaining({id:sameType.id,priceDifference:'0.00'}));
+    expect(q.body.rooms).toContainEqual(expect.objectContaining({id:target.id,nightlyPrice:'500000.00',additionalAmount:'1000000.00',totalRoomAmount:'1001000.00'}));
     expect(q.body.rooms.some((r:{id:string})=>r.id===dirty.id)).toBe(false);
     const old=await c.prisma.client.staySegment.findFirstOrThrow({where:{bookingId:booking.id}});
-    await api().patch(`/api/bookings/${booking.id}/extend`).set(auth()).send(payload(q.body,target.id)).expect(200);
+    await c.prisma.client.roomType.update({where:{id:replacementType.id},data:{nightlyPrice:700000}});
+    await api().patch(`/api/bookings/${booking.id}/extend`).set(auth()).send(payload(q.body,target.id)).expect(409);
+    const updatedQuote=await preview(booking.id).expect(201);
+    const result=await api().patch(`/api/bookings/${booking.id}/extend`).set(auth()).send(payload(updatedQuote.body,target.id)).expect(200);
+    expect(result.body.totalRoomAmount).toBe('1401000.00');
+    const adjustment=await c.prisma.client.stayExtension.findFirstOrThrow({where:{bookingId:booking.id}});
+    expect(adjustment.priceDifference.toFixed(2)).toBe('1398000.00');
     const segments=await c.prisma.client.staySegment.findMany({where:{bookingId:booking.id},orderBy:{startedAt:'asc'}});
     expect(segments).toHaveLength(2);expect(segments[0].roomId).toBe(room.id);expect(segments[0].startedAt).toEqual(old.startedAt);
     expect(segments[0].endedAt).toEqual(segments[1].startedAt);expect(segments[1].roomId).toBe(target.id);expect(segments[1].endedAt).toBeNull();

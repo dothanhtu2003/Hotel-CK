@@ -11,13 +11,14 @@ import { money } from '../guest/contracts';
 import type { DeskBooking } from './contracts';
 import { hotelToday, shiftDate } from './room-state';
 import { useDeskBase, useRefreshDesk } from './queries';
-type Quote = {
+type ExtensionCharges = { priceDifference: string; additionalAmount: string; totalRoomAmount: string; balance: string };
+type Quote = ExtensionCharges & {
   quoteToken: string; checkOut: string; expectedCheckOut: string; transferDate: string;
   currentRoomId: string; currentRoomNumber: string;
   conflict: { reference: string; checkIn: string; checkOut: string } | null;
-  rooms: { id: string; roomNumber: string; roomType: string; sameType: boolean; capacity: number; nightlyPrice: string }[];
-  overdueNights: number; extensionNights: number; overdueAmount: string; extensionAmount: string; priceDifference: string;
-  additionalAmount: string; totalRoomAmount: string; paidAmount: string; balance: string;
+  rooms: (ExtensionCharges & { id: string; roomNumber: string; roomType: string; sameType: boolean; capacity: number; nightlyPrice: string })[];
+  overdueNights: number; extensionNights: number; overdueAmount: string; extensionAmount: string;
+  paidAmount: string;
 };
 const dateLabel = (value: string) => localizedDate(value);
 export function ExtendStayDialog({ booking, onClose, checkoutToday = false }: { booking: DeskBooking; onClose: () => void; checkoutToday?: boolean }) {
@@ -26,6 +27,8 @@ export function ExtendStayDialog({ booking, onClose, checkoutToday = false }: { 
   const earliest = shiftDate(booking.checkOut > hotelToday() ? booking.checkOut : hotelToday(), 1);
   const [date, setDate] = useState(checkoutToday ? hotelToday() : earliest), [quote, setQuote] = useState<Quote | null>(null);
   const [target, setTarget] = useState('');
+  const replacement = quote?.rooms.find(room => room.id === target);
+  const charges = replacement ?? quote;
   const [busy, setBusy] = useState(false), [error, setError] = useState('');
   const lock = useRef(false), requestId = useRef<string | null>(null);
   const preview = async () => {
@@ -49,7 +52,7 @@ export function ExtendStayDialog({ booking, onClose, checkoutToday = false }: { 
     <div className="extend-stay-content space-y-4">
       <div><strong>{booking.customer?.fullName ?? tr("reception:extendStayDialog.inHouseGuest")}</strong><p className="text-xs text-zinc-500">{tr("reception:extendStayDialog.currentCheckOutDateValue", { value0: (dateLabel(booking.checkOut)) })}</p></div>
       <form className="flex flex-wrap items-end gap-3" onSubmit={event => { event.preventDefault(); void preview(); }}>
-        {checkoutToday ? <p className="text-sm">{tr("reception:extendStayDialog.throughValueAdditionalChargeOfVnd1000NightNoNightsAfter", { value0: (dateLabel(date)) })}</p> : <label className="flex-1 text-sm">{tr("reception:extendStayDialog.newCheckOutDate")}<input className="input w-full mt-1" aria-label={tr("reception:extendStayDialog.newCheckOutDate")} type="date" min={earliest} required value={date} disabled={busy} onChange={event => { setDate(event.target.value); setQuote(null); setError(''); }} /></label>}
+        {checkoutToday ? <p className="text-sm">{tr("reception:extendStayDialog.overdueChargesThroughDate", { value0: dateLabel(date) })}</p> : <label className="flex-1 text-sm">{tr("reception:extendStayDialog.newCheckOutDate")}<input className="input w-full mt-1" aria-label={tr("reception:extendStayDialog.newCheckOutDate")} type="date" min={earliest} required value={date} disabled={busy} onChange={event => { setDate(event.target.value); setQuote(null); setError(''); }} /></label>}
         <Button type="submit" variant="secondary" busy={busy} disabled={!date}>{checkoutToday ? tr("reception:extendStayDialog.viewOverdueCharges") : tr("reception:extendStayDialog.checkRooms")}</Button>
       </form>
       {quote && <>
@@ -62,12 +65,12 @@ export function ExtendStayDialog({ booking, onClose, checkoutToday = false }: { 
             </label>)}
           </fieldset>}
         </section> : <p className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-900">{checkoutToday ? tr("reception:extendStayDialog.confirmTheUpdatedRoomChargesThenCollectPaymentAndCheckOut") : tr("reception:extendStayDialog.roomValueIsAvailableForAnExtendedStay", { value0: (quote.currentRoomNumber) })}</p>}
-        {target && <div className="rounded-xl bg-zinc-50 p-4 text-sm space-y-3">
-          {target !== quote.currentRoomId && <p className="font-semibold">{tr("reception:components.room2")}{quote.currentRoomNumber} → {quote.rooms.find(r => r.id === target)?.roomNumber} · {dateLabel(quote.transferDate)} → {dateLabel(quote.checkOut)}</p>}
+        {target && charges && <div className="rounded-xl bg-zinc-50 p-4 text-sm space-y-3">
+          {replacement && <p className="font-semibold">{tr("reception:components.room2")}{quote.currentRoomNumber} → {replacement.roomNumber} · {dateLabel(quote.transferDate)} → {dateLabel(quote.checkOut)}</p>}
           <dl className="space-y-2">{[
             [tr("reception:extendStayDialog.overdueChargesValueNights", { value0: (quote.overdueNights) }), quote.overdueAmount], [tr("reception:extendStayDialog.extensionChargesValueNights", { value0: (quote.extensionNights) }), quote.extensionAmount],
-            [tr("reception:extendStayDialog.roomPriceDifference"), quote.priceDifference], [tr("reception:extendStayDialog.totalAdditionalCharges"), quote.additionalAmount], [checkoutToday ? tr("reception:extendStayDialog.totalRoomChargesThroughToday") : tr("reception:extendStayDialog.totalRoomChargesAfterExtension"), quote.totalRoomAmount],
-            [tr("reception:extendStayDialog.roomPaymentsReceived"), quote.paidAmount], [tr("reception:extendStayDialog.roomBalanceDue"), quote.balance],
+            [tr("reception:extendStayDialog.roomPriceDifference"), charges.priceDifference], [tr("reception:extendStayDialog.totalAdditionalCharges"), charges.additionalAmount], [checkoutToday ? tr("reception:extendStayDialog.totalRoomChargesThroughToday") : tr("reception:extendStayDialog.totalRoomChargesAfterExtension"), charges.totalRoomAmount],
+            [tr("reception:extendStayDialog.roomPaymentsReceived"), quote.paidAmount], [tr("reception:extendStayDialog.roomBalanceDue"), charges.balance],
           ].map(([label, amount]) => <div key={label} className="flex justify-between gap-3"><dt>{label}</dt><dd className="font-semibold tabular-nums">{money(amount)}</dd></div>)}</dl>
         </div>}
       </>}

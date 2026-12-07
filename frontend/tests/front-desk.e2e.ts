@@ -3,9 +3,15 @@ import { randomUUID } from 'node:crypto';
 import {fixtures,login,hotelDay,addDays,authHeaders,staffBooking,apiBase,assertFits} from './fixtures';
 async function findRoom(page:Page,index:number,start=hotelDay()){
  await page.getByRole('link',{name:'Đặt phòng mới',exact:true}).first().click();
+ await expect(page.getByRole('button',{name:'Thoát chế độ',exact:true})).toBeVisible();
  await page.locator('.today-room').filter({hasText:fixtures().counterRooms[index].roomNumber}).click();
  const dialog=page.getByRole('dialog').filter({has:page.getByRole('button',{name:'Xem lại & Xác nhận',exact:true})});
- await expect(dialog).toBeVisible();await dialog.getByLabel('Ngày nhận phòng',{exact:true}).fill(start);await dialog.getByLabel('Ngày trả phòng',{exact:true}).fill(addDays(start,2));return dialog;
+ await expect(dialog).toBeVisible();
+ const checkIn=dialog.getByLabel('Ngày nhận phòng',{exact:true});
+ if (await checkIn.inputValue() !== start) await checkIn.fill(start);
+ await expect(checkIn).toHaveValue(start);
+ await dialog.getByLabel('Ngày trả phòng',{exact:true}).fill(addDays(start,2));
+ return dialog;
 }
 async function existingGuest(page:Page){await page.getByLabel('Tìm kiếm khách hàng',{exact:true}).fill(fixtures().users.guest.email);await page.getByRole('button').filter({hasText:fixtures().users.guest.email}).click();}
 async function review(page:Page){await page.getByRole('button',{name:'Xem lại & Xác nhận',exact:true}).click();const d=page.getByRole('dialog',{name:'Xác nhận tạo booking',exact:true});await expect(d).toContainText('1.300.000 ₫');await d.getByRole('checkbox').check();return d;}

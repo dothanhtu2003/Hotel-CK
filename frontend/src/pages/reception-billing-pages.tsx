@@ -135,7 +135,7 @@ export function ReceptionBillingPage() {
       {overdue && <section className="billing-pending-card" role="alert">
         <h2>{tr("reception:receptionBillingPages.theGuestSCheckOutIsOverdue")}</h2>
         {i ? <p>{tr("reception:receptionBillingPages.theInvoiceWasIssuedBeforeTheStayEndedAFinalizedInvoiceCannot")}</p> : <>
-          <p className="billing-help">{tr("reception:receptionBillingPages.confirmAdditionalNightChargesThroughTodayBeforeFinalizingTheInvoiceAdditionalRate")}</p>
+          <p className="billing-help">{tr("reception:receptionBillingPages.confirmOverdueChargesBeforeInvoicing")}</p>
           <Button onClick={() => setSettlingOverdue(true)}>{tr("reception:receptionBillingPages.calculateChargesThroughToday")}</Button>
         </>}
       </section>}

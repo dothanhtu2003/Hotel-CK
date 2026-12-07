@@ -1,0 +1,30 @@
+import { chromium } from '@playwright/test';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { fileURLToPath, pathToFileURL, URL } from 'node:url';
+import path from 'node:path';
+const out=process.argv[2]||fileURLToPath(new URL('../../qa-results/',import.meta.url));
+const summary=JSON.parse(readFileSync(path.join(out,'summary.json'),'utf8'));
+const browser=await chromium.launch({channel:'chrome'});
+try{
+ const page=await browser.newPage({viewport:{width:1600,height:1000}}),errors=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ await page.goto(pathToFileURL(path.join(out,'test-cases.html')).href);
+ const count=await page.locator('tbody tr').count();if(count!==summary.total)throw new Error('Table count mismatch');
+ await page.locator('#status').selectOption('BLOCKED');
+ if(await page.locator('tbody tr:visible').count()!==summary.totals.BLOCKED)throw new Error('Status filter mismatch');
+ await page.locator('#status').selectOption('');await page.locator('#q').fill('TC-001');
+ if(await page.locator('tbody tr:visible').count()!==1)throw new Error('Search filter mismatch');
+ await page.locator('#q').fill('');
+ await page.screenshot({path:path.join(out,'test-cases-preview.png'),fullPage:false});
+ await page.goto(pathToFileURL(path.join(out,'BAO-CAO-QA.html')).href);
+ if(!await page.getByRole('heading',{name:'Báo cáo kiểm thử tự động Hotel CK',exact:true}).isVisible())throw new Error('Summary missing');
+ await page.screenshot({path:path.join(out,'report-preview.png'),fullPage:false});
+ await page.goto(pathToFileURL(path.join(out,'playwright-report/index.html')).href);
+ await page.locator('body').filter({hasText:'Passed'}).waitFor();
+ const native=await page.locator('body').innerText();
+ if(!native.includes(String(summary.total)))throw new Error('Native Playwright report count mismatch');
+ await page.screenshot({path:path.join(out,'playwright-report-preview.png'),fullPage:false});
+ if(errors.length)throw new Error(errors.join('\n'));
+ writeFileSync(path.join(out,'report-validation.json'),JSON.stringify({browser:browser.version(),tableRows:count,search:true,statusFilter:true,nativePlaywrightReport:true,javascriptErrors:errors},null,2));
+ console.log(JSON.stringify({rows:count,filters:'PASS',browser:browser.version()}));
+}finally{await browser.close();}

@@ -51,11 +51,19 @@ describe('Phase 9 timestamp, security and transition regressions — local hotel
     // Legacy unpaid fixture: this case tests transition concurrency, not online checkout.
     const b={body:await db.booking.create({data:{roomId:room.id,userId:guest.body.id,checkInDate:new Date(checkIn),checkOutDate:new Date(checkOut),guestCount:1}})};
     const action = (name: string) => http.patch(`/api/bookings/${b.body.id}/${name}`).auth(staffLogin.body.accessToken, { type: 'bearer' }).send({});
-    const results = await Promise.all([action('confirm'), action('check-in')]);
-    expect(results[0].status).toBe(200); expect([200, 409]).toContain(results[1].status);
+    const [confirmation, checkInResult] = await Promise.all([action('confirm'), action('check-in')]);
     const current = await db.booking.findUniqueOrThrow({ where: { id: b.body.id } });
-    if (current.status === 'CONFIRMED') { const concurrent = await Promise.all([action('check-in'), action('check-in')]); expect(concurrent.map(r => r.status).sort()).toEqual([200, 409]); }
-    else { expect(current.status).toBe('CHECKED_IN'); expect((await action('check-in')).status).toBe(409); }
+    if (current.status === 'CONFIRMED') {
+      expect(confirmation.status).toBe(200);
+      expect(checkInResult.status).toBe(409);
+      const concurrent = await Promise.all([action('check-in'), action('check-in')]);
+      expect(concurrent.map(r => r.status).sort()).toEqual([200, 409]);
+    } else {
+      expect(current.status).toBe('CHECKED_IN');
+      expect(checkInResult.status).toBe(200);
+      expect([200, 409]).toContain(confirmation.status);
+      expect((await action('check-in')).status).toBe(409);
+    }
     expect((await db.booking.findUniqueOrThrow({ where: { id: b.body.id } })).status).toBe('CHECKED_IN');
   });
   it('checkout racing with assigned housekeeping start preserves task/room state and rolls back conflicts', async () => {

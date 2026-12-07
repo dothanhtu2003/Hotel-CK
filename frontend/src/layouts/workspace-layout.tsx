@@ -41,6 +41,7 @@ export function WorkspaceLayout() {
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const [receptionHeader, setReceptionHeader] = useState<HTMLDivElement | null>(null);
 
   const isMac = typeof navigator !== "undefined" && /Mac|iP(hone|ad|od)/.test(navigator.platform);
 
@@ -95,7 +96,8 @@ export function WorkspaceLayout() {
     : features.find((f) => location.pathname.includes('/' + f.slug))?.title ?? tr("common:workspaceLayout.overview");
 
   const isReception = user.role === 'RECEPTIONIST' || user.role === 'ADMIN';
-  const hideDesktopTopbar = isReception && location.pathname.replace(/\/+$/, '') !== home;
+  const isReceptionOverview = isReception && location.pathname.replace(/\/+$/, '') === home;
+  const hideDesktopTopbar = isReception && !isReceptionOverview;
 
   // Kamra-style grouped navigation for reception
   const receptionNavigation = (
@@ -528,7 +530,9 @@ export function WorkspaceLayout() {
             >
               <Menu size={18} />
             </button>
-            {isReception ? (
+            {isReceptionOverview ? (
+              <div ref={setReceptionHeader} />
+            ) : isReception ? (
               <div className="flex items-center gap-2">
                 <span className="flex size-7 items-center justify-center rounded-md text-zinc-500 hover:bg-zinc-100 hover:text-zinc-800">
                   <LayoutGrid className="size-4" />
@@ -594,13 +598,13 @@ export function WorkspaceLayout() {
           </div>
         </header>
 
-        <main id="main-content" className="workspace-content">
+        <main id="main-content" className={`workspace-content${isReceptionOverview ? ' reception-overview-content' : ''}`}>
           <PendingReceiptNotice
             userId={user.id}
             home={home}
             enabled={user.role === 'ADMIN' || user.role === 'RECEPTIONIST'}
           />
-          <Outlet />
+          <Outlet context={receptionHeader} />
         </main>
 
         <footer className="workspace-footer">

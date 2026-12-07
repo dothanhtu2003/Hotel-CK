@@ -1,0 +1,48 @@
+KIỂM THỬ HOTEL CK – PLAYWRIGHT
+
+Chạy từ thư mục frontend của dự án:
+  npx playwright test --config qa/playwright.config.ts
+  node qa/export-report.mjs
+  node qa/summary-report.mjs
+  node qa/verify-report.mjs
+
+Mở báo cáo:
+  npx playwright show-report ../qa-results/playwright-report
+  ../qa-results/test-cases.html
+
+Điều kiện: Node >=24.15, dependencies của backend/frontend đã được cài,
+Google Chrome, PostgreSQL localhost và TEST_DATABASE_URL trỏ hotel_test,
+schema=hotel. Role kết nối cần quyền CREATE DATABASE.
+Nếu thiếu công cụ ghi video: npx playwright install ffmpeg.
+
+Môi trường an toàn:
+- prepare-and-start.mjs tái sử dụng fixture của dự án, khởi động AppModule
+  thật bằng NestFactory; không override service hoặc provider thanh toán.
+- Tạo database hotel_e2e_<UUID>, áp dụng migrations gốc, xác minh tên trước
+  khi seed. Chỉ database có đúng tên và ownership marker mới được dọn.
+- Không khởi động/migrate/seed hotel_dev; không đọc dữ liệu người dùng thật.
+- Chỉ thông tin kiểm thử @frontend-test.invalid được tạo trong database riêng.
+- PAYOS_* được xóa trong process kiểm thử; không gửi giao dịch tới ngân hàng.
+- AUTH_RATE_LIMIT=1000, TTL=60000 để chạy nhiều test cùng localhost.
+  Một test riêng thực sự chạm ngưỡng 1000, kiểm Retry-After và header giả IP.
+  Không dùng kết quả đó để tuyên bố ngưỡng production mặc định 5 đã được chạy.
+- NODE_ENV=test giữ tiến trình nền tắt như code gốc; ca tương ứng BLOCKED.
+- Hai web server cổng 3301/5174 phải chưa bị chiếm, không tái sử dụng server lạ.
+
+Tổ chức:
+- tests/business.spec.ts: biên, validation, quyền API, gia hạn/chuyển phòng,
+  yêu cầu checkout, khóa idempotency, số dư và payOS chưa cấu hình.
+- tests/operations.spec.ts: trạng thái phòng, thu/giao/hoàn dịch vụ,
+  sở hữu tài nguyên, cạnh tranh đặt phòng, UI gia hạn và auth rate limiting.
+- Cấu hình tái sử dụng 9 suite gốc không giả lập dữ liệu HTTP.
+- case-reporter.ts ghi các bước và assertion thực thi; export-report.mjs
+  sinh CSV/HTML từ kết quả thật và lập inventory SHA-256 của mã nguồn.
+- Screenshot chụp cho mọi test có trang; API tests lưu JSON phản hồi.
+  Lỗi trình duyệt có thêm trace/video. retries=0.
+
+Giới hạn:
+- Chạy Google Chrome trên Windows. Không phải kiểm thử tải hoặc chứng nhận
+  đầy đủ cho Firefox/WebKit, ngân hàng, production hoặc mọi tổ hợp dữ liệu.
+- Không chạy lại các test cũ phụ thuộc provider payOS mô phỏng hoặc
+  route.fulfill dữ liệu. Chúng không được cộng vào kết quả PASS của đợt này.
+- Không thay đổi src, frontend/src, schema, migrations hay package nghiệp vụ.

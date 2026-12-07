@@ -37,11 +37,12 @@ describe('QA audit room readiness, holds and pricing regressions', () => {
   for(let i=0;i<3;i++){const r=await room();await api().post('/api/bookings').set('X-Forwarded-For',testIp).auth(jwt,{type:'bearer'}).send({roomId:r.id,checkIn:day(40),checkOut:day(41),guests:1}).expect(i<2?201:429)}
   expect(await c.prisma.client.booking.count({where:{userId:u.id}})).toBe(2);
  });
- it('preserves the explicitly approved 1000 VND extension rate for a 650000 VND room',async()=>{
+ it('charges new nights at the current room rate while preserving the original booking price',async()=>{
   const r=await room();const b=await c.prisma.client.booking.create({data:{userId:guestId,roomId:r.id,checkInDate:new Date(day(0)),checkOutDate:new Date(day(1)),guestCount:1}});
   await c.prisma.client.booking.update({where:{id:b.id},data:{status:'CONFIRMED'}});await c.prisma.client.booking.update({where:{id:b.id},data:{status:'CHECKED_IN'}});
+  await c.prisma.client.roomType.update({where:{id:r.roomTypeId},data:{nightlyPrice:500000}});
   const q=await api().post(`/api/bookings/${b.id}/extension-preview`).auth(staffToken,{type:'bearer'}).send({expectedCheckOut:day(1),checkOut:day(2)}).expect(201);
-  expect(q.body.extensionAmount).toBe('1000.00');expect(q.body.totalRoomAmount).toBe('651000.00');
+  expect(q.body).toMatchObject({nightlyPrice:'500000.00',extensionAmount:'500000.00',totalRoomAmount:'1150000.00'});
  });
  it('blocks an overdue occupied room in public search, web booking and walk-in',async()=>{
   const r=await room();const b=await c.prisma.client.booking.create({data:{userId:guestId,roomId:r.id,checkInDate:new Date(day(-2)),checkOutDate:new Date(day(1)),guestCount:1}});

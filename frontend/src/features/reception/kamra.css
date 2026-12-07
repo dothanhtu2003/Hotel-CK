@@ -1157,6 +1157,10 @@
   padding: 12px;
 }
 
+.kamra-workspace .workspace-content.reception-overview-content {
+  padding-top: 8px !important;
+}
+
 @media (min-width: 1000px) {
   .kamra-workspace.workspace-without-topbar .workspace-topbar {
     display: none !important;
