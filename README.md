@@ -427,16 +427,33 @@ PAYOS_RETURN_ORIGIN="http://localhost:5173"
 ```
 
 #### 2. Start Database & Run Migrations
-With PostgreSQL running and `.env` configured, generate the authentication secret and Prisma client, deploy migrations, and seed demo data:
+With PostgreSQL running and `.env` configured, generate the authentication secret and Prisma client, then deploy migrations:
 ```bash
 npm run auth:setup
 npm run db:generate
 npm run db:migrate
+```
+
+For a team demo with 30 rooms, follow the showcase instructions below. For the smaller 12-room dataset, run:
+
+```bash
 npm run db:seed
 ```
 
 The demo seed uses `DEMO_PASSWORD` when set and otherwise saves its generated password to `.local/demo-password.txt`.
 To sign in with demo data, use `user0@demo.hotel.invalid` for admin, `user1@demo.hotel.invalid` for reception, `user3@demo.hotel.invalid` for housekeeping, or `user5@demo.hotel.invalid` for a guest.
+
+#### 30-room showcase for team demos
+
+On a freshly migrated database, use the showcase seed in place of `npm run db:seed`. With `ALLOW_DEMO_SEED=true` in `.env`, run:
+
+```bash
+npm run db:seed:showcase
+```
+
+The showcase creates 30 rooms across five floors, 34 guest reservations, and sample room-service orders. Stay dates are relative to the hotel date when you run the seed. For example, tomorrow's arrivals appear in the next day's column in Tape Chart. Sample prepayments are recorded as cash.
+
+Sign in as `reception@showcase.hotel.invalid`, `admin@showcase.hotel.invalid`, `housekeeping@showcase.hotel.invalid`, or `guest01@showcase.hotel.invalid`. Use `DEMO_PASSWORD` if configured, or the generated password in `.local/showcase-password.txt` on your machine. After the first successful run, rerunning the command leaves existing showcase records intact.
 
 *(Optional)* Seed comprehensive test data across all roles and scenarios:
 ```bash
