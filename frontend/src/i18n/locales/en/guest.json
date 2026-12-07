@@ -17,7 +17,7 @@
     "loadingRoomHoldDeadline": "Loading room hold deadline…",
     "roomPaymentReceivedValue": "Room payment received: {{value0}}.",
     "payValueToConfirmYourReservation": "Pay <part0>{{value0}}</part0> to confirm your reservation.",
-    "payNowWithPayos": "Pay now with payOS",
+    "payNowWithPayos": "Pay now by QR code",
     "checkPayment": "Check payment",
     "unableToConnectToPaymentsTryAgainOrContactReceptionTheReservation": "Unable to connect to payments. Try again or contact reception. The reservation is not confirmed until fully paid.",
     "needToCancelOrChangeDatesContactReceptionForHelpAndA": "Need to cancel or change dates? Contact reception for help and a review of any refund."
@@ -32,7 +32,7 @@
     "thePaymentCodeExpiredOrTheReservationWasCancelledTheSystemWill": "The payment code expired or the reservation was cancelled. The system will verify the transaction before releasing the room.",
     "thisTransactionNeedsReviewPleaseDoNotTransferMoreMoney": "This transaction needs review. Please do not transfer more money.",
     "loadingPaymentQr": "Loading payment QR…",
-    "vietqrCodeForRoomPaymentThroughPayos": "VietQR code for room payment through payOS",
+    "vietqrCodeForRoomPaymentThroughPayos": "VietQR code for room payment",
     "openYourBankingAppAndScanTheQrCode": "Open your banking app and scan the QR code",
     "thePreviousTransactionHasNoSavedQrCode": "The previous transaction has no saved QR code. ",
     "continueWithTheExistingPaymentLink": "Continue with the existing payment link",
@@ -45,7 +45,7 @@
     "copiedValue": "Copied {{value0}}.",
     "unableToLoadOrVerifyPaymentYourReservationIsStillSaved": "Unable to load or verify payment. Your reservation is still saved. ",
     "tryAgain": "Try again",
-    "theSystemUpdatesAutomaticallyWhenPayosConfirmsFullPaymentClosingThisWindow": "The system updates automatically when payOS confirms full payment. Closing this window does not cancel your reservation."
+    "theSystemUpdatesAutomaticallyWhenPayosConfirmsFullPaymentClosingThisWindow": "The system updates automatically once the full payment is received. You can close this window and keep your reservation."
   },
   "bookingStatus": {
     "checkInOverdue": "Check-in overdue",
@@ -90,11 +90,11 @@
     "fullyPaidAndCheckedOut": "Fully paid and checked out.",
     "fullyPaidPleaseContactReceptionToCompleteCheckOut": "Fully paid. Please contact reception to complete check-out.",
     "onlinePayment": "Online payment",
-    "onlinePaymentWithPayos": "Online payment with payOS",
+    "onlinePaymentWithPayos": "Pay by bank transfer",
     "payValueUsingAQrCodeOrBankingAppTheInvoiceWill": "Pay {{value0}} using a QR code or banking app. The invoice will update after the transaction is verified.",
     "youHaveReturnedFromThePaymentPageTheSystemIsCheckingThe": "You have returned from the payment page. The system is checking the transaction status.",
-    "unableToConnectToPayosPleaseTryAgainOrContactReception": "Unable to connect to payOS. Please try again or contact reception.",
-    "payWithPayos": "Pay with payOS"
+    "unableToConnectToPayosPleaseTryAgainOrContactReception": "Unable to process the payment request. Please try again or contact reception.",
+    "payWithPayos": "Pay by QR code"
   },
   "roomAmenities": {
     "highSpeedWiFi6": "High-speed Wi-Fi 6",
@@ -300,7 +300,7 @@
     "whatAreTheCheckInAndCheckOutTimes": "What are the check-in and check-out times?",
     "checkInStartsAt1400AndCheckOutIsBefore12": "Check-in starts at 14:00 and check-out is before 12:00 noon the following day. We are happy to help with complimentary early check-in or late check-out, subject to availability, and secure luggage storage at reception.",
     "doINeedToPayWhenBookingOnline": "Do I need to pay when booking online?",
-    "youCanChooseFlexiblePaymentBankTransferUsingAVietqrCodeOr": "Online reservations require full advance payment of the room charge through payOS to confirm your room hold. For bookings made at reception, payment is supported by cash or payOS bank transfer.",
+    "youCanChooseFlexiblePaymentBankTransferUsingAVietqrCodeOr": "For online reservations, pay the full room charge in advance by scanning a QR code to make a bank transfer. For bookings made at reception, you can pay by cash or bank transfer.",
     "whatIsTheDateChangeOrCancellationPolicyAtAnNhien": "What is the date-change or cancellation policy at An Nhiên?",
     "whenBookingDirectlyThroughOurWebsiteYouCanChangeYourStayDates": "When booking directly through our website, you can change your stay dates or cancel free of charge up to 24 hours before standard check-in time.",
     "doWebsiteRoomRatesIncludeTaxesFeesAndAmenities": "Do website room rates include taxes, fees and amenities?",
@@ -364,7 +364,7 @@
     "confirmYourDetails": "Confirm your details",
     "enterYourContactDetailsInJust60SecondsNoComplicatedCreditCard": "Enter your contact details in just 60 seconds. No complicated credit-card requirements.",
     "checkInEnjoy": "Check in & enjoy",
-    "receiveYourReservationCodeInstantlyThroughTheSystemPayFlexiblyAtCheck": "Receive your reservation code, then pay the full room charge through payOS to confirm your reservation before arrival.",
+    "receiveYourReservationCodeInstantlyThroughTheSystemPayFlexiblyAtCheck": "Receive your reservation code, then pay the full room charge by QR code to confirm your reservation before arrival.",
     "frequentlyAskedBookingQuestions": "Frequently asked booking questions",
     "bookingSupport": "BOOKING SUPPORT",
     "frequentlyAskedQuestionsFromOurGuests": "Frequently asked<part0/>questions from <part1>our guests</part1>",
@@ -431,7 +431,7 @@
     "valueValueNights": "{{value0}} × {{value1, nights}}",
     "estimatedTotalCharges": "Estimated total charges:",
     "unableToCheckAvailability2": "Unable to check availability.",
-    "pay100OfTheRoomChargeThroughPayosToConfirmYourRoom": "Pay 100% of the room charge through payOS to confirm your room hold.",
+    "pay100OfTheRoomChargeThroughPayosToConfirmYourRoom": "Pay the full room charge by QR code to confirm your reservation.",
     "yourReservationWillAppearUnderMyReservations": "Your reservation will appear under My reservations.",
     "confirmReservation": "Confirm reservation",
     "yourSelectedStay": "YOUR SELECTED STAY",
@@ -443,7 +443,7 @@
     "checkInFrom1400CheckOutBefore1200": "Check in from 14:00 · Check out before 12:00",
     "estimatedRoomTotal": " Estimated room total",
     "paymentMethod": "Payment method",
-    "payTheFullRoomChargeThroughPayosWhenBookingOnline": "Pay the full room charge through payOS when booking online",
+    "payTheFullRoomChargeThroughPayosWhenBookingOnline": "Bank transfer (QR code)",
     "payTheRoomChargeToConfirmYourReservation": "Pay the room charge to confirm your reservation.",
     "searchRoomsAgain": "Search rooms again",
     "checkMyReservations": "Check my reservations",
@@ -466,7 +466,7 @@
     "serviceOrderCreated": "Service order created",
     "openPaymentQr": "Open payment QR",
     "viewServiceOrder": "View service order",
-    "payForServicesWithPayos": "Pay for services with payOS",
+    "payForServicesWithPayos": "Pay for services by QR code",
     "confirmServiceOrder": "Confirm service order",
     "deliverToRoom": "Deliver to room",
     "chooseDeliveryRoom": "Choose delivery room",
@@ -474,7 +474,7 @@
     "deliverToValue": "Deliver to <part0>{{value0}}</part0>",
     "valueInHouse": "{{value0}} · In house",
     "paymentMethod": "Payment method",
-    "transferUsingPayosQr": "Transfer using payOS QR",
+    "transferUsingPayosQr": "Bank transfer by QR code",
     "checkSubmittedOrders": "Check submitted orders",
     "orderServicesRoomValue": "Order services · Room {{value0}}",
     "chooseARoomToOrderServices": "Choose a room to order services",
@@ -494,5 +494,13 @@
     "orderStatus": "Order status",
     "noServiceOrdersYet": "No service orders yet",
     "yourServiceOrdersWillAppearHere": "Your service orders will appear here."
+  },
+  "servicePaymentQr": {
+    "paymentQr": "Payment QR code",
+    "payAmount": "Transfer {{value0}} by QR code",
+    "creatingQr": "Creating payment QR code…",
+    "qrForAmount": "QR code to pay {{value0}}",
+    "openPaymentPage": "Open payment page",
+    "unableToLoadOrCheckPayment": "Unable to load the QR code or check the payment. Please try again."
   }
 }

@@ -18,17 +18,17 @@ it('switches Guest QR instructions without recreating payment or altering provid
   });
   const cache = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
   render(<QueryClientProvider client={cache}><BookingQr bookingId="reservation" /></QueryClientProvider>);
-  const image = await screen.findByRole('img', { name: 'Mã VietQR thanh toán tiền phòng qua payOS' });
+  const image = await screen.findByRole('img', { name: 'Mã VietQR thanh toán tiền phòng' });
   const source = image.getAttribute('src');
   await act(() => changeLanguage('en'));
-  expect(await screen.findByRole('img', { name: 'VietQR code for room payment through payOS' })).toBe(image);
+  expect(await screen.findByRole('img', { name: 'VietQR code for room payment' })).toBe(image);
   expect(image.getAttribute('src')).toBe(source);
   expect(screen.getByText('NGUYEN VAN AN')).toBeTruthy();
   expect(screen.getByText('HOTEL 12345')).toBeTruthy();
   expect(screen.getByText('Open your banking app and scan the QR code')).toBeTruthy();
   expect(request.mock.calls.filter(([path]) => path.endsWith('/payos/qr'))).toHaveLength(1);
   await act(() => changeLanguage('vi'));
-  expect(screen.getByRole('img', { name: 'Mã VietQR thanh toán tiền phòng qua payOS' })).toBe(image);
+  expect(screen.getByRole('img', { name: 'Mã VietQR thanh toán tiền phòng' })).toBe(image);
   expect(request.mock.calls.filter(([path]) => path.endsWith('/payos/qr'))).toHaveLength(1);
 });
 

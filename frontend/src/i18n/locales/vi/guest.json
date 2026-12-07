@@ -17,7 +17,7 @@
     "loadingRoomHoldDeadline": "Đang tải hạn giữ phòng…",
     "roomPaymentReceivedValue": "Đã thanh toán tiền phòng: {{value0}}.",
     "payValueToConfirmYourReservation": "Thanh toán <part0>{{value0}}</part0> để xác nhận đặt phòng.",
-    "payNowWithPayos": "Thanh toán ngay qua payOS",
+    "payNowWithPayos": "Thanh toán ngay bằng mã QR",
     "checkPayment": "Kiểm tra thanh toán",
     "unableToConnectToPaymentsTryAgainOrContactReceptionTheReservation": "Chưa thể kết nối thanh toán. Vui lòng thử lại hoặc liên hệ lễ tân. Booking chưa được xác nhận nếu chưa thanh toán đủ.",
     "needToCancelOrChangeDatesContactReceptionForHelpAndA": "Cần hủy hoặc đổi lịch? Vui lòng liên hệ lễ tân để được hỗ trợ và kiểm tra khoản hoàn tiền."
@@ -32,7 +32,7 @@
     "thePaymentCodeExpiredOrTheReservationWasCancelledTheSystemWill": "Mã thanh toán đã hết hạn hoặc booking đã hủy. Hệ thống sẽ đối soát giao dịch trước khi giải phóng phòng.",
     "thisTransactionNeedsReviewPleaseDoNotTransferMoreMoney": "Giao dịch cần đối soát. Vui lòng không chuyển thêm tiền.",
     "loadingPaymentQr": "Đang tải mã QR thanh toán…",
-    "vietqrCodeForRoomPaymentThroughPayos": "Mã VietQR thanh toán tiền phòng qua payOS",
+    "vietqrCodeForRoomPaymentThroughPayos": "Mã VietQR thanh toán tiền phòng",
     "openYourBankingAppAndScanTheQrCode": "Mở ứng dụng ngân hàng và quét mã QR",
     "thePreviousTransactionHasNoSavedQrCode": "Giao dịch cũ chưa lưu mã QR. ",
     "continueWithTheExistingPaymentLink": "Tiếp tục thanh toán liên kết hiện tại",
@@ -45,7 +45,7 @@
     "copiedValue": "Đã sao chép {{value0}}.",
     "unableToLoadOrVerifyPaymentYourReservationIsStillSaved": "Chưa tải hoặc xác minh được thanh toán. Booking vẫn được lưu. ",
     "tryAgain": "Thử lại",
-    "theSystemUpdatesAutomaticallyWhenPayosConfirmsFullPaymentClosingThisWindow": "Hệ thống tự cập nhật khi payOS xác nhận nhận đủ tiền. Đóng cửa sổ không hủy booking."
+    "theSystemUpdatesAutomaticallyWhenPayosConfirmsFullPaymentClosingThisWindow": "Hệ thống tự cập nhật khi nhận đủ tiền. Bạn có thể đóng cửa sổ mà vẫn giữ đơn đặt phòng."
   },
   "bookingStatus": {
     "checkInOverdue": "Quá hạn nhận phòng",
@@ -90,11 +90,11 @@
     "fullyPaidAndCheckedOut": "Đã thanh toán đủ và hoàn tất trả phòng.",
     "fullyPaidPleaseContactReceptionToCompleteCheckOut": "Đã thanh toán đủ. Vui lòng liên hệ lễ tân để hoàn tất trả phòng.",
     "onlinePayment": "Thanh toán trực tuyến",
-    "onlinePaymentWithPayos": "Thanh toán trực tuyến qua payOS",
+    "onlinePaymentWithPayos": "Thanh toán bằng chuyển khoản ngân hàng",
     "payValueUsingAQrCodeOrBankingAppTheInvoiceWill": "Thanh toán {{value0}} bằng mã QR hoặc ứng dụng ngân hàng. Hóa đơn sẽ cập nhật sau khi giao dịch được xác minh.",
     "youHaveReturnedFromThePaymentPageTheSystemIsCheckingThe": "Bạn đã quay lại từ trang thanh toán. Hệ thống đang kiểm tra trạng thái giao dịch.",
-    "unableToConnectToPayosPleaseTryAgainOrContactReception": "Chưa thể kết nối payOS. Vui lòng thử lại hoặc liên hệ lễ tân.",
-    "payWithPayos": "Thanh toán qua payOS"
+    "unableToConnectToPayosPleaseTryAgainOrContactReception": "Chưa thể xử lý yêu cầu thanh toán. Vui lòng thử lại hoặc liên hệ lễ tân.",
+    "payWithPayos": "Thanh toán bằng mã QR"
   },
   "roomAmenities": {
     "highSpeedWiFi6": "Wi-Fi 6 tốc độ cao",
@@ -300,7 +300,7 @@
     "whatAreTheCheckInAndCheckOutTimes": "Giờ nhận phòng (Check-in) và trả phòng (Check-out) là mấy giờ?",
     "checkInStartsAt1400AndCheckOutIsBefore12": "Khách sạn hỗ trợ nhận phòng từ 14:00 và trả phòng trước 12:00 trưa hôm sau. Chúng tôi luôn sẵn lòng hỗ trợ nhận sớm hoặc trả trễ miễn phí tùy tình trạng phòng thực tế, kèm giữ hành lý an toàn tại quầy lễ tân.",
     "doINeedToPayWhenBookingOnline": "Tôi có cần thanh toán tiền ngay khi đặt phòng trực tuyến không?",
-    "youCanChooseFlexiblePaymentBankTransferUsingAVietqrCodeOr": "Đặt phòng trực tuyến cần thanh toán trước toàn bộ tiền phòng qua payOS để xác nhận giữ phòng. Khi đặt phòng tại quầy lễ tân, khách có thể thanh toán bằng tiền mặt hoặc chuyển khoản qua payOS.",
+    "youCanChooseFlexiblePaymentBankTransferUsingAVietqrCodeOr": "Đặt phòng trực tuyến cần thanh toán trước toàn bộ tiền phòng bằng chuyển khoản ngân hàng qua mã QR. Khi đặt tại quầy lễ tân, bạn có thể thanh toán bằng tiền mặt hoặc chuyển khoản ngân hàng.",
     "whatIsTheDateChangeOrCancellationPolicyAtAnNhien": "Chính sách đổi ngày hoặc hủy đặt phòng tại An Nhiên như thế nào?",
     "whenBookingDirectlyThroughOurWebsiteYouCanChangeYourStayDates": "Khi đặt phòng trực tiếp qua website, quý khách được hỗ trợ đổi ngày lưu trú hoặc hủy phòng hoàn toàn miễn phí trước 24 giờ so với giờ nhận phòng tiêu chuẩn mà không phát sinh chi phí.",
     "doWebsiteRoomRatesIncludeTaxesFeesAndAmenities": "Giá phòng trên website đã bao gồm thuế phí và các tiện ích chưa?",
@@ -364,7 +364,7 @@
     "confirmYourDetails": "Xác nhận thông tin",
     "enterYourContactDetailsInJust60SecondsNoComplicatedCreditCard": "Điền thông tin liên hệ chỉ trong 60 giây. Không yêu cầu thẻ tín dụng phức tạp.",
     "checkInEnjoy": "Nhận phòng & Tận hưởng",
-    "receiveYourReservationCodeInstantlyThroughTheSystemPayFlexiblyAtCheck": "Nhận mã đặt phòng, sau đó thanh toán toàn bộ tiền phòng qua payOS để xác nhận đặt phòng trước khi đến.",
+    "receiveYourReservationCodeInstantlyThroughTheSystemPayFlexiblyAtCheck": "Nhận mã đặt phòng, sau đó thanh toán toàn bộ tiền phòng bằng mã QR để xác nhận trước khi đến.",
     "frequentlyAskedBookingQuestions": "Câu hỏi thường gặp về đặt phòng",
     "bookingSupport": "HỖ TRỢ ĐẶT PHÒNG",
     "frequentlyAskedQuestionsFromOurGuests": "Những thắc mắc<part0/>thường gặp của <part1>khách hàng</part1>",
@@ -431,7 +431,7 @@
     "valueValueNights": "{{value0}} × {{value1, nights}}",
     "estimatedTotalCharges": "Tổng chi phí dự kiến:",
     "unableToCheckAvailability2": "Chưa kiểm tra được phòng trống.",
-    "pay100OfTheRoomChargeThroughPayosToConfirmYourRoom": "Thanh toán 100% tiền phòng qua payOS để xác nhận giữ phòng.",
+    "pay100OfTheRoomChargeThroughPayosToConfirmYourRoom": "Thanh toán 100% tiền phòng bằng mã QR để xác nhận giữ phòng.",
     "yourReservationWillAppearUnderMyReservations": "Đơn đặt phòng sẽ hiển thị trong mục Đặt phòng của tôi.",
     "confirmReservation": "Xác nhận đặt phòng",
     "yourSelectedStay": "THÔNG TIN KỲ NGHỈ ĐÃ CHỌN",
@@ -443,7 +443,7 @@
     "checkInFrom1400CheckOutBefore1200": "Nhận từ 14:00 · Trả trước 12:00",
     "estimatedRoomTotal": " Tổng tiền phòng dự kiến",
     "paymentMethod": "Hình thức thanh toán",
-    "payTheFullRoomChargeThroughPayosWhenBookingOnline": "Thanh toán 100% tiền phòng qua payOS khi đặt trên web",
+    "payTheFullRoomChargeThroughPayosWhenBookingOnline": "Chuyển khoản ngân hàng (QR)",
     "payTheRoomChargeToConfirmYourReservation": "Thanh toán tiền phòng để xác nhận đặt phòng.",
     "searchRoomsAgain": "Tìm lại phòng",
     "checkMyReservations": "Kiểm tra booking của tôi",
@@ -466,7 +466,7 @@
     "serviceOrderCreated": "Đơn dịch vụ đã được tạo",
     "openPaymentQr": "Mở QR thanh toán",
     "viewServiceOrder": "Xem đơn dịch vụ",
-    "payForServicesWithPayos": "Thanh toán dịch vụ qua payOS",
+    "payForServicesWithPayos": "Thanh toán dịch vụ bằng mã QR",
     "confirmServiceOrder": "Xác nhận đơn dịch vụ",
     "deliverToRoom": "Giao đến phòng",
     "chooseDeliveryRoom": "Chọn phòng nhận dịch vụ",
@@ -474,7 +474,7 @@
     "deliverToValue": "Giao đến <part0>{{value0}}</part0>",
     "valueInHouse": "{{value0}} · Đang lưu trú",
     "paymentMethod": "Cách thanh toán",
-    "transferUsingPayosQr": "Chuyển khoản qua QR payOS",
+    "transferUsingPayosQr": "Chuyển khoản bằng mã QR",
     "checkSubmittedOrders": "Kiểm tra đơn đã gửi",
     "orderServicesRoomValue": "Đặt dịch vụ · Phòng {{value0}}",
     "chooseARoomToOrderServices": "Chọn phòng để đặt dịch vụ",
@@ -494,5 +494,13 @@
     "orderStatus": "Trạng thái đơn",
     "noServiceOrdersYet": "Chưa có đơn dịch vụ",
     "yourServiceOrdersWillAppearHere": "Các đơn dịch vụ của bạn sẽ xuất hiện tại đây."
+  },
+  "servicePaymentQr": {
+    "paymentQr": "Mã QR thanh toán",
+    "payAmount": "Chuyển khoản {{value0}} bằng mã QR",
+    "creatingQr": "Đang tạo mã QR thanh toán…",
+    "qrForAmount": "Mã QR thanh toán {{value0}}",
+    "openPaymentPage": "Mở trang thanh toán",
+    "unableToLoadOrCheckPayment": "Chưa thể tải mã QR hoặc kiểm tra giao dịch. Vui lòng thử lại."
   }
 }

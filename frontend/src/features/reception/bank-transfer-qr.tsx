@@ -24,15 +24,15 @@ export function BankTransferQr({ orderId, amount, onPaid, onClosed, guest = fals
   const notifyExpired = useEffectEvent(() => { void refresh(); });
   useEffect(() => { if (expired) notifyExpired(); }, [expired]);
   const image = useQuery({ queryKey: ['service-payos-qr', link.data?.qrCode], queryFn: () => QRCode.toDataURL(link.data!.qrCode!, { width: 256, margin: 2, errorCorrectionLevel: 'M' }), enabled: !!link.data?.qrCode, retry: false });
-  return <section aria-label={tr("reception:bankTransferQr.payosPaymentQr")} className="rounded-xl border border-zinc-200 bg-zinc-50 p-3 text-sm space-y-2">
+  return <section aria-label={tr(guest ? "guest:servicePaymentQr.paymentQr" : "reception:bankTransferQr.payosPaymentQr")} className="rounded-xl border border-zinc-200 bg-zinc-50 p-3 text-sm space-y-2">
     {!expired && expiresAt && <p>{tr("reception:bankTransferQr.paymentTimeRemainingValueValue", { value0: (Math.floor(Math.max(0, expiresAt - now) / 60000)), value1: (String(Math.floor(Math.max(0, expiresAt - now) / 1000) % 60).padStart(2, '0')) })}</p>}
-    <p className="font-semibold">{tr("reception:bankTransferQr.payValueWithPayos", { value0: (money(amount)) })}</p>
-    {link.isPending && <p role="status">{tr("reception:bankTransferQr.creatingPayosQr")}</p>}
-    {image.data && !expired && !sync.data?.closed && <img src={image.data} alt={tr("reception:bankTransferQr.payosQrForPaymentOfValue", { value0: (money(amount)) })} className="mx-auto w-56 max-w-full rounded-lg" />}
-    {link.data?.checkoutUrl && !expired && !sync.data?.closed && <a href={link.data.checkoutUrl} target="_blank" rel="noopener noreferrer" className="underline text-brand-700">{tr("reception:bankTransferQr.openPayosPaymentPage")}</a>}
+    <p className="font-semibold">{tr(guest ? "guest:servicePaymentQr.payAmount" : "reception:bankTransferQr.payValueWithPayos", { value0: money(amount) })}</p>
+    {link.isPending && <p role="status">{tr(guest ? "guest:servicePaymentQr.creatingQr" : "reception:bankTransferQr.creatingPayosQr")}</p>}
+    {image.data && !expired && !sync.data?.closed && <img src={image.data} alt={tr(guest ? "guest:servicePaymentQr.qrForAmount" : "reception:bankTransferQr.payosQrForPaymentOfValue", { value0: money(amount) })} className="mx-auto w-56 max-w-full rounded-lg" />}
+    {link.data?.checkoutUrl && !expired && !sync.data?.closed && <a href={link.data.checkoutUrl} target="_blank" rel="noopener noreferrer" className="underline text-brand-700">{tr(guest ? "guest:servicePaymentQr.openPaymentPage" : "reception:bankTransferQr.openPayosPaymentPage")}</a>}
     {expired && <p role="status">{tr("reception:bankTransferQr.the15MinutePaymentPeriodHasExpiredUnpaidOrdersWillBeCancelled")}</p>}
     {!expired && sync.data?.closed && <p role="status">{tr("reception:bankTransferQr.theQrCodeIsNoLongerValid")}</p>}
-    {(link.error || sync.error || image.error) && <p role="alert">{tr("reception:bankTransferQr.unableToLoadOrCheckPayosPaymentPleaseTryAgain")}</p>}
+    {(link.error || sync.error || image.error) && <p role="alert">{tr(guest ? "guest:servicePaymentQr.unableToLoadOrCheckPayment" : "reception:bankTransferQr.unableToLoadOrCheckPayosPaymentPleaseTryAgain")}</p>}
     {cancel.error && <p role="alert">{tr("reception:bankTransferQr.unableToChangePaymentMethodPleaseCheckTheTransactionAndTryAgain")}</p>}
     <div className="flex flex-wrap gap-2">
       {!expired && !cancel.isPending && (link.error || sync.data?.closed) && <Button type="button" variant="secondary" onClick={() => void link.refetch()}>{sync.data?.closed ? tr("reception:bankTransferQr.createNewQr") : tr("reception:bankTransferQr.reloadQr")}</Button>}

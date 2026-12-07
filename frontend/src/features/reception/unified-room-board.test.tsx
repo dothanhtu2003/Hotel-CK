@@ -420,7 +420,7 @@ describe("Unified Room Board & Booking Flow", () => {
     fireEvent.click(screen.getByRole('button', { name: 'Xác nhận tạo booking' }));
     await screen.findByRole('region', { name: 'QR thanh toán tiền phòng' });
     expect(onClose).not.toHaveBeenCalled(); expect(onSuccess).not.toHaveBeenCalled();
-    await screen.findByRole('img', { name: 'Mã VietQR thanh toán tiền phòng qua payOS' });
+    await screen.findByRole('img', { name: 'Mã VietQR thanh toán tiền phòng' });
     expect(screen.getByText('123456789')).toBeTruthy();
     expect(screen.queryByRole('link', { name: /Mở trang thanh toán payOS/ })).toBeNull();
     expect(api.request).toHaveBeenCalledWith('/front-desk/walk-in', expect.objectContaining({ body: expect.objectContaining({ paymentMethod: 'BANK_TRANSFER', expectedAmount: '5000.00' }) }));

@@ -17,7 +17,7 @@ it('shows full room payment on a newly created booking before check-in', async (
   vi.spyOn(api, 'request').mockResolvedValue(unpaid);
   show();
   expect(screen.getByText('650.000 ₫')).toBeTruthy();
-  expect(screen.getByRole('button', { name: 'Thanh toán ngay qua payOS' })).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Thanh toán ngay bằng mã QR' })).toBeTruthy();
   expect(await screen.findByText(/Thanh toán toàn bộ tiền phòng/)).toBeTruthy();
 });
 it('keeps an unpaid booking payable and allows retry if the gateway fails', async () => {
@@ -26,7 +26,7 @@ it('keeps an unpaid booking payable and allows retry if the gateway fails', asyn
     if (path.endsWith('/payos/sync')) return { checked: true };
     throw new Error('offline');
   });
-  show(); await waitFor(() => expect((screen.getByRole('button', { name: 'Thanh toán ngay qua payOS' }) as HTMLButtonElement).disabled).toBe(false)); fireEvent.click(screen.getByRole('button', { name: 'Thanh toán ngay qua payOS' }));
+  show(); await waitFor(() => expect((screen.getByRole('button', { name: 'Thanh toán ngay bằng mã QR' }) as HTMLButtonElement).disabled).toBe(false)); fireEvent.click(screen.getByRole('button', { name: 'Thanh toán ngay bằng mã QR' }));
   await screen.findByRole('alert');
   expect(request).toHaveBeenCalledWith('/bookings/booking/payos/qr', { method: 'POST' });
   expect(screen.queryByText(/Đã thanh toán/)).toBeNull();
@@ -41,20 +41,20 @@ it('shows the verified room prepayment and prevents paying it again', async () =
   vi.spyOn(api, 'request').mockResolvedValue({ ...unpaid, paid: true, paidAmount: '650000.00', bookingStatus: 'CONFIRMED' });
   show({ ...booking, status: 'CONFIRMED' });
   expect((await screen.findByRole('status')).textContent).toContain('Đã thanh toán tiền phòng: 650.000 ₫');
-  expect(screen.queryByRole('button', { name: 'Thanh toán ngay qua payOS' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Thanh toán ngay bằng mã QR' })).toBeNull();
 });
 
 it('shows automatic cancellation after expiry without offering another payment', async () => {
   vi.spyOn(api, 'request').mockResolvedValue({ ...unpaid, bookingStatus: 'CANCELLED', holdState: 'EXPIRED' });
   show();
   expect(await screen.findByRole('heading', { name: 'Booking đã hủy do hết hạn thanh toán' })).toBeTruthy();
-  expect(screen.queryByRole('button', { name: 'Thanh toán ngay qua payOS' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Thanh toán ngay bằng mã QR' })).toBeNull();
   expect(screen.getByText(/Booking đã tự động hủy và phòng đã được giải phóng/)).toBeTruthy();
 });
 it('does not request payment again while expired payment is being checked', async () => {
   vi.spyOn(api, 'request').mockResolvedValue({ ...unpaid, holdState: 'CHECKING_PAYMENT' });
   show();
   expect(await screen.findByText(/tự động hủy booking chưa thanh toán/)).toBeTruthy();
-  expect(screen.queryByRole('button', { name: 'Thanh toán ngay qua payOS' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Thanh toán ngay bằng mã QR' })).toBeNull();
   expect(screen.queryByText(/để xác nhận đặt phòng/)).toBeNull();
 });

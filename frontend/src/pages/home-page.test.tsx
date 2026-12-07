@@ -81,6 +81,6 @@ it('HomePage renders Booking Hub, Direct Perks, Room Showcase with real prices a
   );
   fireEvent.click(secondQuestion);
   expect(
-    screen.getByText(/Đặt phòng trực tuyến cần thanh toán trước toàn bộ tiền phòng qua payOS/)
+    screen.getByText(/Đặt phòng trực tuyến cần thanh toán trước toàn bộ tiền phòng bằng chuyển khoản ngân hàng qua mã QR/)
   ).toBeTruthy();
 });

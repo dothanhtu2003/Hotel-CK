@@ -203,8 +203,8 @@ it.each(['CASH', 'BANK_TRANSFER'] as const)('lets an invoiced in-house guest ord
   expect(request).toHaveBeenCalledWith('/service-orders', expect.objectContaining({ method: 'POST', body: expect.objectContaining({ requestedPaymentMethod, requestId: expect.any(String) }) }));
   if (requestedPaymentMethod === 'CASH') expect(screen.getByText('Chờ thu tiền mặt')).toBeTruthy();
   else {
-    expect(await screen.findByRole('dialog', { name: 'Thanh toán dịch vụ qua payOS' })).toBeTruthy();
-    expect(await screen.findByRole('link', { name: 'Mở trang thanh toán payOS' })).toBeTruthy();
+    expect(await screen.findByRole('dialog', { name: 'Thanh toán dịch vụ bằng mã QR' })).toBeTruthy();
+    expect(await screen.findByRole('link', { name: 'Mở trang thanh toán' })).toBeTruthy();
   }
 });
 

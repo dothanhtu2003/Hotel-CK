@@ -58,7 +58,7 @@ for (const lang of ['vi', 'en'] as const) {
     await capture(page, `003-room-price-${lang}-320`);
     const faq = page.getByRole('button', { name: lang === 'en' ? 'Do I need to pay when booking online?' : /Tôi có cần thanh toán tiền ngay/ });
     await faq.click(); await faq.scrollIntoViewIfNeeded();
-    await expect(page.locator('.faq-answer-body')).toContainText('payOS');
+    await expect(page.locator('.faq-answer-body')).toContainText('chuyển khoản ngân hàng qua mã QR');
     await expect(page.locator('.faq-answer-body')).not.toContainText(lang === 'en' ? 'card' : 'thẻ');
     await capture(page, `007-faq-${lang}-320`);
   });

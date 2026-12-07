@@ -13,7 +13,7 @@ function show(value = invoice, path = '/') {
 }
 it('requests a server-calculated payment without sending an amount', async () => {
   const request = vi.spyOn(api, 'request').mockRejectedValue(new Error('unavailable'));
-  show(); fireEvent.click(screen.getByRole('button', { name: 'Thanh toán qua payOS' }));
+  show(); fireEvent.click(screen.getByRole('button', { name: 'Thanh toán bằng mã QR' }));
   await screen.findByRole('alert');
   expect(request).toHaveBeenCalledWith('/invoices/invoice/payos', { method: 'POST' });
   expect(screen.queryByText(/Đã thanh toán đủ/)).toBeNull();
@@ -28,7 +28,7 @@ it('hides the payment action for a fully paid invoice', () => {
   const request = vi.spyOn(api, 'request');
   show({ ...invoice, status: 'PAID', balance: '0.00' });
   expect(screen.getByRole('status').textContent).toContain('Đã thanh toán đủ');
-  expect(screen.queryByRole('button', { name: 'Thanh toán qua payOS' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Thanh toán bằng mã QR' })).toBeNull();
   expect(request).not.toHaveBeenCalled();
 });
 

@@ -11,7 +11,7 @@ it('keeps the QR visible when payOS reconciliation temporarily fails', async () 
     throw new Error('temporary gateway failure');
   });
   render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><BookingQr bookingId="test" /></QueryClientProvider>);
-  expect(await screen.findByRole('img', { name: 'Mã VietQR thanh toán tiền phòng qua payOS' })).toBeTruthy();
+  expect(await screen.findByRole('img', { name: 'Mã VietQR thanh toán tiền phòng' })).toBeTruthy();
   expect(await screen.findByRole('alert')).toBeTruthy();
 });
 it('replaces the QR with confirmed success only after the backend verifies receipt', async () => {
