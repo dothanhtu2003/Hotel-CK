@@ -1,0 +1,209 @@
+.admin-card-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.admin-card-search {
+  position: relative;
+  flex: 1 1 260px;
+  max-width: 420px;
+  min-width: 0;
+}
+
+.admin-card-search > svg {
+  position: absolute;
+  top: 50%;
+  left: 13px;
+  transform: translateY(-50%);
+  color: #646d68;
+  pointer-events: none;
+}
+
+.admin-card-toolbar .input {
+  min-height: 43px;
+  border-color: #d9dfdb;
+  background-color: #fff;
+}
+
+.admin-card-toolbar .admin-card-search .input {
+  padding-left: 39px;
+}
+
+.admin-service-status.input {
+  width: auto;
+  min-width: 150px;
+}
+
+.admin-service-count {
+  margin: 0 0 0 auto;
+  color: #5d6661;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 235px), 1fr));
+  gap: 14px;
+}
+
+.admin-card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  justify-content: space-between;
+  background: #fff;
+  border: 1px solid #e0e6e1;
+  border-radius: 12px;
+  box-shadow: 0 1px 2px #1829210a;
+}
+
+.admin-card-body {
+  padding: 15px 15px 12px;
+}
+
+.admin-card-body h2 {
+  margin: 0 0 6px;
+  color: #202b26;
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.admin-card-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #626961;
+  font-size: 12px;
+}
+
+.admin-card-status::before {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  content: '';
+}
+
+.admin-card-status.is-active {
+  color: #176447;
+}
+
+.admin-card-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  border-top: 1px solid #edf0ed;
+  background: #f6f9f7;
+  border-radius: 0 0 11px 11px;
+}
+
+.admin-card-price strong {
+  color: #185241;
+  font-size: 19px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-card-footer .button {
+  flex: 0 0 auto;
+  min-height: 36px;
+  padding: 7px 9px;
+}
+
+.admin-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.admin-card-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 12px 0 0;
+}
+
+.admin-card-facts div {
+  padding: 8px 9px;
+  border-radius: 6px;
+  background: #f3f6f4;
+}
+
+.admin-card-facts dt,
+.admin-card-price small {
+  color: #5d6661;
+  font-size: 12px;
+}
+
+.admin-card-facts dd {
+  margin: 2px 0 0;
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.admin-card-price {
+  display: grid;
+  line-height: 1.3;
+}
+
+.admin-card-contacts {
+  display: grid;
+  gap: 5px;
+  margin: 10px 0 0;
+}
+
+.admin-card-contacts > div {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  color: #4d5b54;
+  font-size: 13px;
+}
+
+.admin-card-contacts svg {
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+.admin-card-contacts dd {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.admin-card-account-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px 10px;
+  margin-top: 7px;
+}
+
+.admin-card-role {
+  padding: 3px 7px;
+  border-radius: 5px;
+  background: #eef3f0;
+  color: #34483e;
+  font-size: 12px;
+}
+
+.admin-card-self {
+  color: #5d6661;
+  font-size: 13px;
+}
+
+@media (max-width: 600px) {
+  .admin-card-search {
+    flex-basis: 100%;
+    max-width: none;
+  }
+}

@@ -13,6 +13,9 @@ import { MyBookingsPage, BookingDetailPage } from './pages/booking-pages';
 import { ServicesPage, MyServiceOrdersPage } from './pages/service-pages';
 import { BookingBillingPage, InvoicePage } from './pages/billing-pages';
 const RevenuePage = lazy(() => import('./pages/revenue-page'));
+const AdminRoomsPage = lazy(async () => ({ default: (await import('./pages/admin-pages')).AdminRoomsPage }));
+const AdminServicesPage = lazy(async () => ({ default: (await import('./pages/admin-pages')).AdminServicesPage }));
+const AdminAccountsPage = lazy(async () => ({ default: (await import('./pages/admin-pages')).AdminAccountsPage }));
 const ReceptionDashboard = lazy(async () => ({ default: (await import('./pages/front-desk-pages')).ReceptionDashboard }));
 const ReceptionBookingsPage = lazy(async () => ({ default: (await import('./pages/front-desk-pages')).ReceptionBookingsPage }));
 const ReceptionBookingDetailPage = lazy(async () => ({ default: (await import('./pages/reception-booking-pages')).ReceptionBookingDetailPage }));
@@ -110,6 +113,13 @@ export function App() {
                   />
                   <Route path="profile" element={<ProfilePage />} />
                   <Route path="profile/edit" element={<EditProfilePage />} />
+                  {role === 'ADMIN' && (
+                    <>
+                      <Route path="room-catalog" element={<AdminRoomsPage />} />
+                      <Route path="service-prices" element={<AdminServicesPage />} />
+                      <Route path="accounts" element={<AdminAccountsPage />} />
+                    </>
+                  )}
                   {(role === 'RECEPTIONIST' || role === 'ADMIN') && (
                     <>
                       <Route path="bookings" element={<ReceptionBookingsPage />} />

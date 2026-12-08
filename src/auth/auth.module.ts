@@ -24,6 +24,6 @@ import { AuthRateLimitGuard } from './guards/auth-rate-limit.guard.js';
   ],
   controllers: [AuthController],
   providers: [AuthService, PasswordService, JwtAuthGuard, RolesGuard, AuthRateLimitGuard],
-  exports: [JwtAuthGuard, RolesGuard, JwtModule],
+  exports: [JwtAuthGuard, RolesGuard, JwtModule, PasswordService],
 })
 export class AuthModule {}

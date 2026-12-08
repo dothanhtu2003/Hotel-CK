@@ -15,6 +15,8 @@ export const businessErrorKeys = {
   ROOM_CHANGED: 'common:errors.roomChanged', ROOM_OCCUPIED: 'common:errors.roomOccupied',
   ROOM_TASK_CONFIRMATION_REQUIRED: 'common:errors.roomTaskConfirmation',
   OVERDUE_STAY_UNSETTLED: 'common:errors.overdueStay',
+  ADMIN_SELF_CHANGE: 'admin:management.selfChange',
+  ADMIN_OPEN_HOUSEKEEPING_TASKS: 'admin:management.openHousekeepingTasks',
 } satisfies Record<string, TranslationKey>;
 
 export function businessMessage(code: string | undefined): string | undefined {

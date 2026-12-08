@@ -13,6 +13,7 @@ import { ServicesModule } from './services/services.module.js';
 import { ServiceOrdersModule } from './service-orders/service-orders.module.js';
 import { HousekeepingModule } from './housekeeping/housekeeping.module.js';
 import { BillingModule } from './billing/billing.module.js';
+import { AdministrationModule } from './administration/administration.module.js';
 
 @Module({
   imports: [
@@ -26,6 +27,7 @@ import { BillingModule } from './billing/billing.module.js';
     ServiceOrdersModule,
     HousekeepingModule,
     BillingModule,
+    AdministrationModule,
   ],
   providers: [
     { provide: APP_GUARD, useExisting: JwtAuthGuard },

@@ -53,7 +53,7 @@ try {
   await fresh.query('SET LOCAL search_path=hotel,public');
   const ids = Object.fromEntries(['guest', 'worker', 'type', 'room', 'service', 'booking', 'order', 'item', 'invoice', 'payment'].map(k => [k, randomUUID()]));
   const passwordHash = await hash(randomUUID(), { type: argon2id, memoryCost: 65536, timeCost: 3, parallelism: 1 });
-  // Owner supplies catalogs/staff; runtime cannot administer them.
+  // Seed existing catalog and staff records before switching to the runtime role.
   await fresh.query("INSERT INTO users(id,full_name,email,password_hash,role) VALUES($1,'Worker','worker@release.invalid',$2,'HOUSEKEEPING')", [ids.worker, passwordHash]);
   await fresh.query("INSERT INTO room_types(id,name,nightly_price,max_guests) VALUES($1,'Release',650000.25,2)", [ids.type]);
   await fresh.query("INSERT INTO rooms(id,room_number,room_type_id,floor) VALUES($1,'R9ACL',$2,1)", [ids.room, ids.type]);
@@ -84,7 +84,14 @@ try {
   assert.equal((await q('SELECT housekeeping_status FROM rooms WHERE id=$1', [ids.room]))[0].housekeeping_status, 'CLEAN');
   await q('SET CONSTRAINTS ALL IMMEDIATE');
   report.restrictedRuntimeWorkflow = 'PASS: booking, services, decimal invoice/payment, checkout, assignment, cleaning; deferred constraints checked';
-  const denied = ["UPDATE users SET role='ADMIN'", 'UPDATE room_types SET nightly_price=0', 'UPDATE services SET current_price=0', 'UPDATE payments SET amount=0', 'DELETE FROM payments', 'TRUNCATE bookings CASCADE', 'CREATE TABLE hotel.unauthorized(id int)', 'SELECT * FROM hotel._prisma_migrations', 'DELETE FROM housekeeping_tasks'];
+  const roomType = (await q("INSERT INTO room_types(id,name,nightly_price,max_guests) VALUES(gen_random_uuid(),'New Release',500000,2) RETURNING id"))[0];
+  await q("INSERT INTO rooms(id,room_number,room_type_id,floor) VALUES(gen_random_uuid(),'R9NEW',$1,1)", [roomType.id]);
+  await q("UPDATE users SET role='RECEPTIONIST',status='DISABLED' WHERE id=$1", [ids.worker]);
+  await q('UPDATE room_types SET nightly_price=510000 WHERE id=$1', [roomType.id]);
+  await q('UPDATE services SET current_price=50000 WHERE id=$1', [ids.service]);
+  assert.equal((await q('SELECT nightly_price FROM room_types WHERE id=$1', [roomType.id]))[0].nightly_price, '510000.00');
+  assert.equal((await q('SELECT current_price FROM services WHERE id=$1', [ids.service]))[0].current_price, '50000.00');
+  const denied = ['UPDATE users SET password_hash=password_hash', 'UPDATE room_types SET name=name', 'UPDATE services SET is_active=false', 'UPDATE payments SET amount=0', 'DELETE FROM payments', 'TRUNCATE bookings CASCADE', 'CREATE TABLE hotel.unauthorized(id int)', 'SELECT * FROM hotel._prisma_migrations', 'DELETE FROM housekeeping_tasks'];
   for (const sql of denied) {
     await q('SAVEPOINT denied');
     let code; try { await q(sql); } catch (e) { code = e.code; }

@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
+import { login, openRoute } from './fixtures';
 import { hotelToday, shiftDate } from '../src/features/reception/room-state';
-import { login } from './fixtures';
 
 test('revenue totals, charts, filters, pagination, CSV, and links', async ({ page }) => {
   const today = hotelToday();
@@ -28,6 +28,7 @@ test('revenue totals, charts, filters, pagination, CSV, and links', async ({ pag
     return route.fulfill({ json: { pending: 2, previousTotal: '175000.00', transactions } });
   });
   await login(page, 'reception');
+  await expect(page.locator('.workspace-sidebar a[href="/admin/accounts"]')).toHaveCount(0);
   await page.getByRole('link', { name: 'Doanh thu', exact: true }).click();
   const kpis = page.getByRole('region', { name: 'Tổng hợp doanh thu' });
   await expect(kpis).toContainText('350.000');
@@ -82,6 +83,40 @@ test('revenue totals, charts, filters, pagination, CSV, and links', async ({ pag
   await page.getByLabel('Từ ngày').fill(today);
   await expect(page.getByRole('alert')).toContainText('Chọn khoảng từ 1 đến 366 ngày');
   await expect(page.getByRole('button', { name: 'Xuất CSV (Excel)' })).toBeDisabled();
+});
+
+test('admin opens the real revenue report from the finance menu', async ({ page }) => {
+  await login(page, 'admin');
+  const revenue = page.getByRole('link', { name: 'Doanh thu', exact: true });
+  const report = page.waitForResponse(response => new URL(response.url()).pathname === '/api/revenue');
+  await revenue.click();
+  await expect(page).toHaveURL(/\/admin\/revenue$/);
+  expect((await report).status()).toBe(200);
+  await expect(revenue).toHaveAttribute('aria-current', 'page');
+  await expect(page.getByRole('region', { name: 'Tổng hợp doanh thu' })).toBeVisible();
+  await expect(page.locator('.workspace-sidebar a[href="/admin/billing"]')).toBeVisible();
+  for (const slug of ['room-catalog', 'service-prices', 'accounts']) {
+    await expect(page.locator(`.workspace-sidebar a[href="/admin/${slug}"]`)).toBeVisible();
+  }
+});
+
+test('management remains available to admins in the reception workspace and mobile menu', async ({ page }) => {
+  await login(page, 'admin');
+  await openRoute(page, '/reception');
+  const accounts = page.locator('.workspace-sidebar a[href="/admin/accounts"]');
+  await expect(accounts).toBeVisible();
+  await accounts.click();
+  await expect(page).toHaveURL(/\/admin\/accounts$/);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.locator('button.mobile-menu').click();
+  const menu = page.getByRole('dialog');
+  for (const slug of ['room-catalog', 'service-prices', 'accounts', 'revenue']) {
+    await expect(menu.locator(`a[href="/admin/${slug}"]`)).toBeVisible();
+  }
+  await menu.getByRole('link', { name: 'Doanh thu', exact: true }).click();
+  await expect(page).toHaveURL(/\/admin\/revenue$/);
+  await expect(menu).toBeHidden();
 });
 
 test('revenue handles a failed request, retry, and an empty period', async ({ page }) => {

@@ -4,10 +4,12 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import {
   ArrowUpRight,
+  BedDouble,
   Brush,
   CalendarDays,
   ChevronDown,
   ClipboardList,
+  ConciergeBell,
   LayoutDashboard,
   LayoutGrid,
   LogOut,
@@ -29,6 +31,12 @@ import { readAttempt } from '../features/reception/payment-attempt';
 import { useToast } from '../components/toast-context';
 import { CommandPalette } from '../components/command-palette';
 import { HousekeepingShiftProgress } from '../features/housekeeping/components';
+
+const adminLinks = [
+  { slug: 'room-catalog', label: 'admin:management.rooms', icon: BedDouble },
+  { slug: 'service-prices', label: 'admin:management.servicePrices', icon: ConciergeBell },
+  { slug: 'accounts', label: 'admin:management.accounts', icon: Users },
+] as const;
 
 export function WorkspaceLayout() {
   useLocale();
@@ -80,19 +88,22 @@ export function WorkspaceLayout() {
   }, [userDropdownOpen]);
 
   if (!user) return null;
+  const isAdmin = user.role === 'ADMIN';
   const home =
-    user.role === 'ADMIN' && location.pathname.startsWith('/reception')
+    isAdmin && location.pathname.startsWith('/reception')
       ? '/reception'
       : homeForRole[user.role];
   const features = featuresForRole[user.role];
-  const showRevenue = user.role === 'RECEPTIONIST' || home === '/reception';
+  const showBillingLink = home === '/admin';
   const isBillingPage = location.pathname.includes('/invoices/') || location.pathname.endsWith('/billing') || location.pathname.startsWith(`${home}/billing/`);
+  const adminPage = home === '/admin' ? adminLinks.find(({ slug }) => location.pathname.replace(/\/+$/, '') === `${home}/${slug}`) : undefined;
   const title = location.pathname === `${home}/revenue`
     ? tr("common:navigation.revenue")
     : location.pathname.includes('/profile')
     ? tr("common:guestPortalLayout.myProfile")
     : location.pathname.includes('/invoices/') || location.pathname.endsWith('/billing')
     ? tr("common:navigation.invoicesPayments")
+    : adminPage ? tr(adminPage.label)
     : features.find((f) => location.pathname.includes('/' + f.slug))?.title ?? tr("common:workspaceLayout.overview");
 
   const isReception = user.role === 'RECEPTIONIST' || user.role === 'ADMIN';
@@ -123,7 +134,7 @@ export function WorkspaceLayout() {
             to={`${home}/bookings`}
             className={({ isActive }) =>
               `flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors ${
-                (isActive && (showRevenue || !isBillingPage))
+                (isActive && (!showBillingLink || !isBillingPage))
                   ? 'bg-brand-50 text-brand-700 font-semibold'
                   : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900'
               }`
@@ -171,20 +182,55 @@ export function WorkspaceLayout() {
         <div className="mb-1.5 px-2.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-zinc-400">{tr("common:workspaceLayout.financeCashier")}</div>
         <div className="space-y-0.5">
           <NavLink
-            to={`${home}/${showRevenue ? 'revenue' : 'billing'}`}
+            to={`${home}/revenue`}
             className={({ isActive }) =>
               `flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors ${
-                (isActive || (!showRevenue && isBillingPage))
+                isActive
                   ? 'bg-brand-50 text-brand-700 font-semibold'
                   : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900'
               }`
             }
           >
-            {showRevenue ? <ChartNoAxesCombined className="size-4 shrink-0" /> : <ReceiptText className="size-4 shrink-0" />}
-            <span>{showRevenue ? tr("common:navigation.revenue") : tr("common:navigation.invoicesPayments")}</span>
+            <ChartNoAxesCombined className="size-4 shrink-0" />
+            <span>{tr("common:navigation.revenue")}</span>
           </NavLink>
+          {showBillingLink && (
+            <NavLink
+              to={`${home}/billing`}
+              className={`flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors ${
+                isBillingPage
+                  ? 'bg-brand-50 text-brand-700 font-semibold'
+                  : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900'
+              }`}
+            >
+              <ReceiptText className="size-4 shrink-0" />
+              <span>{tr("common:navigation.invoicesPayments")}</span>
+            </NavLink>
+          )}
         </div>
       </div>
+
+      {isAdmin && (
+        <div>
+          <div className="mb-1.5 px-2.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-zinc-400">{tr("admin:management.title")}</div>
+          <div className="space-y-0.5">
+            {adminLinks.map(({ slug, label, icon: Icon }) => (
+              <NavLink
+                key={slug}
+                to={`${homeForRole.ADMIN}/${slug}`}
+                className={({ isActive }) =>
+                  `flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors ${
+                    isActive ? 'bg-brand-50 text-brand-700 font-semibold' : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900'
+                  }`
+                }
+              >
+                <Icon className="size-4 shrink-0" />
+                <span>{tr(label)}</span>
+              </NavLink>
+            ))}
+          </div>
+        </div>
+      )}
 
       <div className="pt-2 border-t border-zinc-200">
         <NavLink

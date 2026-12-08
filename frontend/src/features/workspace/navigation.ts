@@ -17,5 +17,5 @@ export const featuresForRole: Record<Role, WorkspaceFeature[]> = {
   GUEST: [booking, service, billing],
   RECEPTIONIST: [deskBooking, tapeChart, deskService, deskHousekeeping, revenue],
   HOUSEKEEPING: [housekeeping, tasks],
-  ADMIN: [deskBooking, tapeChart, deskService, deskHousekeeping, billing],
+  ADMIN: [deskBooking, tapeChart, deskService, deskHousekeeping, revenue, billing],
 };
